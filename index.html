@@ -6,10 +6,330 @@
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="description" content="Aplicativo PWA para estudar lição de casa de Matemática e Ciências passo a passo." />
   <title>Passo a Passo — Estudo Guiado</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #16202a;
+      --text-muted: #4b5b6b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent-soft: #fef9c3;
+      --accent-border: #eab308;
+      --success-soft: #ecfdf5;
+      --success-border: #10b981;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --danger-text: #991b1b;
+      --border: #d5dfe9;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topo {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topo-conteudo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .topo h1 {
+      margin: 2px 0 0;
+      font-size: 1.3rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .status-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--success-soft);
+      color: #065f46;
+      border: 1px solid var(--success-border);
+    }
+
+    .status-pill.offline {
+      background-color: var(--accent-soft);
+      color: #854d0e;
+      border-color: var(--accent-border);
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .texto-apoio {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+    }
+
+    .campo-grupo {
+      margin-top: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+    }
+
+    select:focus,
+    textarea:focus,
+    button:focus,
+    .caixa-upload:focus-within {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .caixa-upload {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 24px 16px;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      background-color: var(--primary-soft);
+      cursor: pointer;
+    }
+
+    .upload-titulo {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .upload-subtitulo {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .area-preview {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background-color: var(--surface-alt);
+    }
+
+    .area-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 260px;
+      margin: 0 auto 12px;
+      border-radius: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 13px 16px;
+      cursor: pointer;
+      border: none;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primario {
+      width: 100%;
+      margin-top: 18px;
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primario:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secundario {
+      width: 100%;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secundario:hover:not(:disabled) {
+      background-color: var(--surface-alt);
+    }
+
+    .alerta {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+
+    .cabecalho-estudo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .contador {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .caixa-destaque,
+    .bloco-enunciado,
+    .caixa-dica,
+    .caixa-conferencia {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+    }
+
+    .caixa-destaque {
+      background-color: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+    }
+
+    .bloco-enunciado {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .caixa-dica {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent-border);
+    }
+
+    .caixa-conferencia {
+      background-color: var(--success-soft);
+      border-left: 4px solid var(--success-border);
+    }
+
+    .caixa-destaque p,
+    .bloco-enunciado p,
+    .caixa-dica p,
+    .caixa-conferencia p {
+      margin: 6px 0 0;
+    }
+
+    .lista-passos {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .passo-item {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+    }
+
+    .passo-item.ativo {
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+
+    .acoes-passos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .acoes-passos {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .acoes-passos .btn-primario {
+        margin-top: 0;
+      }
+    }
+
+    .oculto {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
   <header class="topo">
@@ -114,7 +434,237 @@
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script>
+    const form = document.getElementById("form-questao");
+    const inputFoto = document.getElementById("input-foto");
+    const areaPreview = document.getElementById("area-preview");
+    const imgPreview = document.getElementById("img-preview");
+    const btnLimparFoto = document.getElementById("btn-limpar-foto");
+    const textoCorrigido = document.getElementById("texto-corrigido");
+    const disciplinaSelect = document.getElementById("disciplina");
+    const btnEnviar = document.getElementById("btn-enviar");
+    const mensagemAlerta = document.getElementById("mensagem-alerta");
+    const statusConexao = document.getElementById("status-conexao");
+
+    const secaoEstudo = document.getElementById("secao-estudo");
+    const contadorPassos = document.getElementById("contador-passos");
+    const blocoConceito = document.getElementById("bloco-conceito");
+    const textoConceito = document.getElementById("texto-conceito");
+    const textoResumo = document.getElementById("texto-resumo");
+    const listaPassos = document.getElementById("lista-passos");
+    const controlesPassos = document.getElementById("controles-passos");
+    const btnProximoPasso = document.getElementById("btn-proximo-passo");
+    const btnDica = document.getElementById("btn-dica");
+    const caixaDica = document.getElementById("caixa-dica");
+    const textoDica = document.getElementById("texto-dica");
+    const blocoConferencia = document.getElementById("bloco-conferencia");
+    const textoConferencia = document.getElementById("texto-conferencia");
+
+    const TAMANHO_MAXIMO_BYTES = 5 * 1024 * 1024;
+    const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+
+    let estadoRoteiro = {
+      passos: [],
+      dicas: [],
+      exibidos: 0
+    };
+
+    function atualizarStatusRede() {
+      const online = navigator.onLine;
+      statusConexao.textContent = online ? "Online" : "Sem internet";
+      statusConexao.classList.toggle("offline", !online);
+    }
+
+    function mostrarAlerta(texto) {
+      mensagemAlerta.textContent = texto;
+      mensagemAlerta.classList.remove("oculto");
+    }
+
+    function limparAlerta() {
+      mensagemAlerta.textContent = "";
+      mensagemAlerta.classList.add("oculto");
+    }
+
+    function resetarPreview() {
+      inputFoto.value = "";
+      imgPreview.removeAttribute("src");
+      areaPreview.classList.add("oculto");
+    }
+
+    function renderizarPassos() {
+      listaPassos.innerHTML = "";
+      const total = estadoRoteiro.passos.length;
+
+      for (let i = 0; i < estadoRoteiro.exibidos; i++) {
+        const li = document.createElement("li");
+        li.className = "passo-item" + (i === estadoRoteiro.exibidos - 1 ? " ativo" : "");
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = `Passo ${i + 1}: `;
+
+        const descricao = document.createElement("span");
+        descricao.textContent = estadoRoteiro.passos[i];
+
+        li.appendChild(titulo);
+        li.appendChild(descricao);
+        listaPassos.appendChild(li);
+      }
+
+      contadorPassos.textContent = `Passo ${estadoRoteiro.exibidos} de ${total}`;
+
+      const aindaHaPassos = estadoRoteiro.exibidos < total;
+      btnProximoPasso.disabled = !aindaHaPassos;
+      btnProximoPasso.textContent = aindaHaPassos
+        ? "Mostrar próximo passo"
+        : "Todos os passos exibidos";
+
+      if (!aindaHaPassos && total > 0 && blocoConferencia.dataset.disponivel === "1") {
+        blocoConferencia.classList.remove("oculto");
+      }
+    }
+
+    inputFoto.addEventListener("change", () => {
+      limparAlerta();
+      const arquivo = inputFoto.files[0];
+      if (!arquivo) {
+        resetarPreview();
+        return;
+      }
+
+      if (!TIPOS_PERMITIDOS.includes(arquivo.type)) {
+        resetarPreview();
+        mostrarAlerta("Escolha uma imagem nos formatos JPG, PNG ou WEBP.");
+        return;
+      }
+
+      if (arquivo.size > TAMANHO_MAXIMO_BYTES) {
+        resetarPreview();
+        mostrarAlerta("A imagem precisa ter no máximo 5 MB.");
+        return;
+      }
+
+      const leitor = new FileReader();
+      leitor.onload = () => {
+        imgPreview.src = leitor.result;
+        areaPreview.classList.remove("oculto");
+      };
+      leitor.readAsDataURL(arquivo);
+    });
+
+    btnLimparFoto.addEventListener("click", () => {
+      limparAlerta();
+      resetarPreview();
+    });
+
+    btnProximoPasso.addEventListener("click", () => {
+      caixaDica.classList.add("oculto");
+      if (estadoRoteiro.exibidos < estadoRoteiro.passos.length) {
+        estadoRoteiro.exibidos += 1;
+        renderizarPassos();
+      }
+    });
+
+    btnDica.addEventListener("click", () => {
+      const indiceAtual = Math.max(0, estadoRoteiro.exibidos - 1);
+      const dicaEspecifica = estadoRoteiro.dicas[indiceAtual];
+      textoDica.textContent =
+        dicaEspecifica ||
+        "Releia a frase da questão procurando os valores dados e qual grandeza está sendo pedida.";
+      caixaDica.classList.remove("oculto");
+    });
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      limparAlerta();
+
+      const temFoto = Boolean(inputFoto.files[0]);
+      const temTexto = Boolean(textoCorrigido.value.trim());
+
+      if (!temFoto && !temTexto) {
+        mostrarAlerta("Tire uma foto da questão ou digite o enunciado para começar.");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        mostrarAlerta("Você está sem conexão com a internet no momento. Reconecte-se para analisar a questão.");
+        return;
+      }
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = "Preparando roteiro...";
+
+      const dadosEnvio = new FormData();
+      dadosEnvio.append("disciplina", disciplinaSelect.value);
+      dadosEnvio.append("texto_corrigido", textoCorrigido.value.trim());
+      if (temFoto) {
+        dadosEnvio.append("foto", inputFoto.files[0]);
+      }
+
+      try {
+        const resposta = await fetch("analisar_questao.php", {
+          method: "POST",
+          body: dadosEnvio
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok || dados.erro) {
+          mostrarAlerta(dados.erro || "Não foi possível gerar o roteiro agora. Tente novamente.");
+          return;
+        }
+
+        const passosRecebidos = Array.isArray(dados.passos) ? dados.passos : [];
+        if (passosRecebidos.length === 0) {
+          mostrarAlerta("A resposta não trouxe etapas de estudo. Tente enviar uma foto mais nítida.");
+          return;
+        }
+
+        secaoEstudo.classList.remove("oculto");
+        caixaDica.classList.add("oculto");
+        blocoConferencia.classList.add("oculto");
+        blocoConferencia.dataset.disponivel = "0";
+
+        if (dados.conceito) {
+          textoConceito.textContent = dados.conceito;
+          blocoConceito.classList.remove("oculto");
+        } else {
+          blocoConceito.classList.add("oculto");
+        }
+
+        textoResumo.textContent = dados.resumo_enunciado || "Vamos analisar o que a questão pede por partes.";
+
+        if (dados.pergunta_conferencia) {
+          textoConferencia.textContent = dados.pergunta_conferencia;
+          blocoConferencia.dataset.disponivel = "1";
+        }
+
+        estadoRoteiro = {
+          passos: passosRecebidos,
+          dicas: Array.isArray(dados.dicas) ? dados.dicas : [],
+          exibidos: 1
+        };
+
+        controlesPassos.classList.remove("oculto");
+        renderizarPassos();
+        secaoEstudo.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (erro) {
+        mostrarAlerta("Falha de comunicação com o servidor. Verifique sua conexão e tente de novo.");
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = "Começar ajuda passo a passo";
+      }
+    });
+
+    window.addEventListener("online", atualizarStatusRede);
+    window.addEventListener("offline", atualizarStatusRede);
+    atualizarStatusRede();
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
 
