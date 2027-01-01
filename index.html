@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <title>Passo a Passo — Resolução Guiada</title>
+  <title>Passo a Passo — Resolução e Vídeos</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -48,7 +48,7 @@
     }
 
     .container {
-      max-width: 740px;
+      max-width: 760px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -132,7 +132,8 @@
 
     select:focus,
     textarea:focus,
-    button:focus {
+    button:focus,
+    input[type="range"]:focus {
       outline: 3px solid #93c5fd;
       outline-offset: 2px;
     }
@@ -166,10 +167,10 @@
 
     button {
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       border-radius: 10px;
-      padding: 13px 16px;
+      padding: 12px 15px;
       cursor: pointer;
       border: none;
     }
@@ -211,6 +212,19 @@
       background-color: #dbeafe;
     }
 
+    .btn-video-mini {
+      margin-top: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+    }
+
+    .btn-video-mini:hover {
+      background-color: #dbeafe;
+    }
+
     .alerta {
       margin-top: 14px;
       padding: 12px 14px;
@@ -241,7 +255,8 @@
     .caixa-destaque,
     .bloco-enunciado,
     .caixa-dica,
-    .caixa-resposta {
+    .caixa-resposta,
+    .box-video {
       margin-top: 14px;
       padding: 14px;
       border-radius: 10px;
@@ -266,6 +281,76 @@
       background-color: var(--success-soft);
       border: 1px solid var(--success-border);
       color: var(--success-text);
+    }
+
+    .box-video {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #1e293b;
+    }
+
+    .video-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .video-titulo {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .btn-fechar-video {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+
+    canvas.tela-video {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background-color: #111827;
+    }
+
+    .controles-video {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controles-video button {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .controles-video button.secundario-escuro {
+      background-color: #1e293b;
+      border: 1px solid #475569;
+    }
+
+    .progresso-video {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .legenda-video {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.92rem;
     }
 
     .caixa-destaque p,
@@ -327,7 +412,7 @@
         <span class="badge">Matemática e Ciências</span>
         <h1>Passo a Passo</h1>
       </div>
-      <span class="badge">Modo Funcional</span>
+      <span class="badge">Com Vídeos por Etapa</span>
     </div>
   </header>
 
@@ -335,7 +420,7 @@
     <section class="card" aria-labelledby="titulo-captura">
       <h2 id="titulo-captura">1. Pegue a foto na galeria ou tire agora</h2>
       <p class="texto-apoio">
-        Escolha uma foto da galeria do aparelho ou abra a câmera. Você pode revisar ou digitar o enunciado antes de resolver.
+        Escolha uma imagem da galeria ou abra a câmera, confira o enunciado e assista ao vídeo explicativo apenas das perguntas ou passos que você quiser.
       </p>
 
       <form id="form-questao" novalidate>
@@ -392,11 +477,29 @@
       <div class="caixa-destaque">
         <strong>Conceito aplicado:</strong>
         <p id="texto-conceito"></p>
+        <button type="button" id="btn-video-questao" class="btn-video-mini">
+          Assistir vídeo da pergunta completa
+        </button>
       </div>
 
       <div class="bloco-enunciado">
         <strong>Exercício analisado:</strong>
         <p id="texto-enunciado-analisado"></p>
+      </div>
+
+      <div id="box-video" class="box-video oculto">
+        <div class="video-topo">
+          <span id="titulo-video" class="video-titulo">Vídeo explicativo</span>
+          <button type="button" id="btn-fechar-video" class="btn-fechar-video">Fechar vídeo</button>
+        </div>
+        <canvas id="tela-video" class="tela-video" width="680" height="320"></canvas>
+        <div class="controles-video">
+          <button type="button" id="btn-play-pause">Pausar</button>
+          <button type="button" id="btn-reiniciar-video" class="secundario-escuro">Reiniciar</button>
+          <button type="button" id="btn-narrar-video" class="secundario-escuro">Ouvir narração</button>
+          <input id="progresso-video" class="progresso-video" type="range" min="0" max="100" value="0" aria-label="Progresso do vídeo" />
+        </div>
+        <div id="legenda-video" class="legenda-video"></div>
       </div>
 
       <ol id="lista-passos" class="lista-passos"></ol>
@@ -439,6 +542,7 @@
     const secaoEstudo = document.getElementById("secao-estudo");
     const contadorPassos = document.getElementById("contador-passos");
     const textoConceito = document.getElementById("texto-conceito");
+    const btnVideoQuestao = document.getElementById("btn-video-questao");
     const textoEnunciadoAnalisado = document.getElementById("texto-enunciado-analisado");
     const listaPassos = document.getElementById("lista-passos");
     const btnProximoPasso = document.getElementById("btn-proximo-passo");
@@ -447,13 +551,38 @@
     const textoDica = document.getElementById("texto-dica");
     const textoRespostaFinal = document.getElementById("texto-resposta-final");
 
+    const boxVideo = document.getElementById("box-video");
+    const tituloVideo = document.getElementById("titulo-video");
+    const btnFecharVideo = document.getElementById("btn-fechar-video");
+    const telaVideo = document.getElementById("tela-video");
+    const ctxVideo = telaVideo.getContext("2d");
+    const btnPlayPause = document.getElementById("btn-play-pause");
+    const btnReiniciarVideo = document.getElementById("btn-reiniciar-video");
+    const btnNarrarVideo = document.getElementById("btn-narrar-video");
+    const progressoVideo = document.getElementById("progresso-video");
+    const legendaVideo = document.getElementById("legenda-video");
+
     const TAMANHO_MAX = 8 * 1024 * 1024;
     const TIPOS_OK = ["image/jpeg", "image/png", "image/webp"];
+    const DURACAO_VIDEO_SEG = 12;
 
     let estado = {
+      conceito: "",
+      enunciado: "",
       passos: [],
       dicas: [],
+      resposta: "",
       exibidos: 0
+    };
+
+    let player = {
+      ativo: false,
+      rodando: false,
+      tempoSeg: 0,
+      ultimoFrame: 0,
+      rafId: null,
+      cenas: [],
+      rotulo: ""
     };
 
     function mostrarAlerta(msg) {
@@ -499,12 +628,11 @@
     }
 
     function resolverEquacaoLinear(texto) {
-      // Suporta formatos como: 2x + 6 = 14, 3x - 5 = 10, x + 4 = 9, 10 = 2x + 4
       const compacto = texto.replace(/,/g, ".").replace(/\s+/g, "");
       const match = compacto.match(/^([+\-]?\d*\.?\d*)?([a-zA-Z])([+\-]\d+\.?\d*)?=([+\-]?\d+\.?\d*)$/);
       if (!match) return null;
 
-      let coefRaw = match[1];
+      const coefRaw = match[1];
       const incognita = match[2];
       const termoConstante = match[3] ? parseFloat(match[3]) : 0;
       const ladoDireito = parseFloat(match[4]);
@@ -520,7 +648,6 @@
 
       const aposMoverConstante = ladoDireito - termoConstante;
       const valorIncognita = aposMoverConstante / coef;
-
       const sinalOp = termoConstante >= 0 ? `subtraímos ${formatarNumero(termoConstante)}` : `somamos ${formatarNumero(Math.abs(termoConstante))}`;
       const respFormatada = formatarNumero(valorIncognita);
 
@@ -653,7 +780,6 @@
       const ciencias = resolverCienciasConhecido(texto);
       if (ciencias) return ciencias;
 
-      // Tenta avaliar expressão numérica direta (ex: (12 + 8) * 3 / 2)
       const exprSemRotulo = texto.replace(/^(calcule|resolva|quanto e|quanto é|=)\s*/i, "").replace(/=+$/, "").trim();
       const valorExpr = avaliarExpressaoSegura(exprSemRotulo);
       if (valorExpr !== null) {
@@ -674,7 +800,6 @@
         };
       }
 
-      // Caso geral estruturado para qualquer enunciado de Matemática ou Ciências
       const ehCiencias =
         disciplinaEscolhida === "ciencias" ||
         /celula|célula|atomo|átomo|energia|ecossistema|planeta|quimica|química|fisica|física|reacao|reação|solo|agua|água/i.test(texto);
@@ -712,6 +837,208 @@
       };
     }
 
+    function quebrarTextoEmLinhas(ctx, texto, x, y, larguraMax, alturaLinha) {
+      const palavras = texto.split(/\s+/);
+      let linha = "";
+      let atualY = y;
+
+      for (const palavra of palavras) {
+        const teste = linha ? `${linha} ${palavra}` : palavra;
+        if (ctx.measureText(teste).width > larguraMax && linha) {
+          ctx.fillText(linha, x, atualY);
+          linha = palavra;
+          atualY += alturaLinha;
+        } else {
+          linha = teste;
+        }
+      }
+      if (linha) {
+        ctx.fillText(linha, x, atualY);
+      }
+    }
+
+    function desenharQuadroVideo() {
+      const w = telaVideo.width;
+      const h = telaVideo.height;
+      const cenas = player.cenas;
+      if (!cenas.length) return;
+
+      const duracaoCena = DURACAO_VIDEO_SEG / cenas.length;
+      const idxCena = Math.min(cenas.length - 1, Math.floor(player.tempoSeg / duracaoCena));
+      const cena = cenas[idxCena];
+      const progressoLocal = ((player.tempoSeg % duracaoCena) / duracaoCena);
+
+      ctxVideo.clearRect(0, 0, w, h);
+
+      const grad = ctxVideo.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#1e293b");
+      ctxVideo.fillStyle = grad;
+      ctxVideo.fillRect(0, 0, w, h);
+
+      // Barra animada superior indicando avanço da explicação
+      ctxVideo.fillStyle = "#38bdf8";
+      ctxVideo.fillRect(28, 24, Math.max(24, (w - 56) * progressoLocal), 6);
+
+      ctxVideo.fillStyle = "#93c5fd";
+      ctxVideo.font = "700 15px system-ui, sans-serif";
+      ctxVideo.fillText(`${player.rotulo} • Cena ${idxCena + 1} de ${cenas.length}`, 28, 60);
+
+      ctxVideo.fillStyle = "#ffffff";
+      ctxVideo.font = "700 22px system-ui, sans-serif";
+      quebrarTextoEmLinhas(ctxVideo, cena.titulo, 28, 98, w - 56, 30);
+
+      ctxVideo.fillStyle = "#e2e8f0";
+      ctxVideo.font = "500 18px system-ui, sans-serif";
+      quebrarTextoEmLinhas(ctxVideo, cena.fala, 28, 162, w - 56, 26);
+
+      // Indicador visual pulsante no canto inferior direito
+      const raio = 8 + Math.sin(player.tempoSeg * 5) * 3;
+      ctxVideo.beginPath();
+      ctxVideo.arc(w - 44, h - 30, Math.max(5, raio), 0, Math.PI * 2);
+      ctxVideo.fillStyle = player.rodando ? "#22c55e" : "#eab308";
+      ctxVideo.fill();
+
+      ctxVideo.fillStyle = "#94a3b8";
+      ctxVideo.font = "600 13px system-ui, sans-serif";
+      ctxVideo.fillText(player.rodando ? "EXPLICANDO" : "PAUSADO", w - 125, h - 25);
+
+      legendaVideo.textContent = cena.fala;
+      progressoVideo.value = Math.min(100, Math.round((player.tempoSeg / DURACAO_VIDEO_SEG) * 100));
+    }
+
+    function loopVideo(timestamp) {
+      if (!player.ativo) return;
+      if (!player.ultimoFrame) player.ultimoFrame = timestamp;
+      const dt = (timestamp - player.ultimoFrame) / 1000;
+      player.ultimoFrame = timestamp;
+
+      if (player.rodando) {
+        player.tempoSeg += dt;
+        if (player.tempoSeg >= DURACAO_VIDEO_SEG) {
+          player.tempoSeg = DURACAO_VIDEO_SEG;
+          player.rodando = false;
+          btnPlayPause.textContent = "Reproduzir";
+        }
+      }
+
+      desenharQuadroVideo();
+      player.rafId = requestAnimationFrame(loopVideo);
+    }
+
+    function pararNarracao() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function narrarCenasAtuais() {
+      if (!("speechSynthesis" in window)) return;
+      pararNarracao();
+      const textoCompleto = player.cenas.map((c) => `${c.titulo}. ${c.fala}`).join(" ");
+      const fala = new SpeechSynthesisUtterance(textoCompleto);
+      fala.lang = "pt-BR";
+      window.speechSynthesis.speak(fala);
+    }
+
+    function abrirPlayerVideo(rotulo, cenas) {
+      pararNarracao();
+      if (player.rafId) cancelAnimationFrame(player.rafId);
+
+      player = {
+        ativo: true,
+        rodando: true,
+        tempoSeg: 0,
+        ultimoFrame: performance.now(),
+        rafId: null,
+        cenas,
+        rotulo
+      };
+
+      tituloVideo.textContent = `Vídeo explicativo — ${rotulo}`;
+      btnPlayPause.textContent = "Pausar";
+      boxVideo.classList.remove("oculto");
+      desenharQuadroVideo();
+      player.rafId = requestAnimationFrame(loopVideo);
+      boxVideo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function abrirVideoDaQuestao() {
+      const cenas = [
+        {
+          titulo: "1. Entendendo a pergunta",
+          fala: `Conceito: ${estado.conceito}. Exercício: ${estado.enunciado}`
+        },
+        ...estado.passos.map((p, i) => ({
+          titulo: `Passo ${i + 1} na prática`,
+          fala: p
+        })),
+        {
+          titulo: "Resposta final conferida",
+          fala: `Resposta correta: ${estado.resposta}`
+        }
+      ];
+      abrirPlayerVideo("Pergunta completa", cenas);
+    }
+
+    function abrirVideoDoPasso(indicePasso) {
+      const textoPasso = estado.passos[indicePasso] || "";
+      const dicaPasso = estado.dicas[indicePasso] || "Aplique a ideia principal com calma.";
+      const cenas = [
+        {
+          titulo: `Foco no Passo ${indicePasso + 1}`,
+          fala: textoPasso
+        },
+        {
+          titulo: "Dica para não errar",
+          fala: dicaPasso
+        },
+        {
+          titulo: "Conexão com a resposta",
+          fala: `Depois de concluir esta etapa, você chegará a: ${estado.resposta}`
+        }
+      ];
+      abrirPlayerVideo(`Passo ${indicePasso + 1}`, cenas);
+    }
+
+    btnVideoQuestao.addEventListener("click", abrirVideoDaQuestao);
+
+    btnFecharVideo.addEventListener("click", () => {
+      pararNarracao();
+      player.ativo = false;
+      player.rodando = false;
+      if (player.rafId) cancelAnimationFrame(player.rafId);
+      boxVideo.classList.add("oculto");
+    });
+
+    btnPlayPause.addEventListener("click", () => {
+      if (player.tempoSeg >= DURACAO_VIDEO_SEG) {
+        player.tempoSeg = 0;
+      }
+      player.rodando = !player.rodando;
+      player.ultimoFrame = performance.now();
+      btnPlayPause.textContent = player.rodando ? "Pausar" : "Reproduzir";
+      if (!player.rodando) pararNarracao();
+    });
+
+    btnReiniciarVideo.addEventListener("click", () => {
+      pararNarracao();
+      player.tempoSeg = 0;
+      player.rodando = true;
+      player.ultimoFrame = performance.now();
+      btnPlayPause.textContent = "Pausar";
+      desenharQuadroVideo();
+    });
+
+    btnNarrarVideo.addEventListener("click", narrarCenasAtuais);
+
+    progressoVideo.addEventListener("input", () => {
+      const pct = Number(progressoVideo.value) / 100;
+      player.tempoSeg = pct * DURACAO_VIDEO_SEG;
+      player.ultimoFrame = performance.now();
+      desenharQuadroVideo();
+    });
+
     function renderizarPassos() {
       listaPassos.innerHTML = "";
       const total = estado.passos.length;
@@ -726,8 +1053,16 @@
         const span = document.createElement("span");
         span.textContent = estado.passos[i];
 
+        const btnVideo = document.createElement("button");
+        btnVideo.type = "button";
+        btnVideo.className = "btn-video-mini";
+        btnVideo.textContent = `Assistir vídeo deste passo (${i + 1})`;
+        btnVideo.addEventListener("click", () => abrirVideoDoPasso(i));
+
         li.appendChild(forte);
         li.appendChild(span);
+        li.appendChild(document.createElement("br"));
+        li.appendChild(btnVideo);
         listaPassos.appendChild(li);
       }
 
@@ -821,6 +1156,8 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       limparAlerta();
+      pararNarracao();
+      boxVideo.classList.add("oculto");
 
       const texto = enunciadoEl.value.trim();
       const temFoto = Boolean(inputGaleria.files[0] || inputCamera.files[0]);
@@ -837,16 +1174,19 @@
 
       const solucao = resolverExercicio(texto, disciplinaEl.value);
 
-      textoConceito.textContent = solucao.conceito;
-      textoEnunciadoAnalisado.textContent = texto;
-      textoRespostaFinal.textContent = solucao.resposta;
-      caixaDica.classList.add("oculto");
-
       estado = {
+        conceito: solucao.conceito,
+        enunciado: texto,
         passos: solucao.passos,
         dicas: solucao.dicas,
+        resposta: solucao.resposta,
         exibidos: 1
       };
+
+      textoConceito.textContent = estado.conceito;
+      textoEnunciadoAnalisado.textContent = estado.enunciado;
+      textoRespostaFinal.textContent = estado.resposta;
+      caixaDica.classList.add("oculto");
 
       secaoEstudo.classList.remove("oculto");
       renderizarPassos();
