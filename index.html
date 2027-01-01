@@ -3,141 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="description" content="Aplicativo PWA para estudar lição de casa de Matemática e Ciências passo a passo." />
   <title>Passo a Passo — Estudo Guiado</title>
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --card: #ffffff;
-      --text: #182230;
-      --muted: #526071;
-      --primary: #1d4ed8;
-      --border: #d9e2ec;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 640px; margin: 0 auto; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: 1.35rem; margin: 0 0 8px; }
-    p.lead { color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
-    label.upload-box {
-      display: block;
-      border: 2px dashed var(--primary);
-      border-radius: 12px;
-      padding: 24px;
-      text-align: center;
-      cursor: pointer;
-      background: #eff6ff;
-      font-weight: 600;
-      color: var(--primary);
-    }
-    input[type="file"] { display: none; }
-    button {
-      width: 100%;
-      margin-top: 12px;
-      padding: 14px 18px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .step {
-      border-left: 4px solid var(--primary);
-      padding: 10px 14px;
-      margin: 12px 0;
-      background: #f8fafc;
-      border-radius: 0 8px 8px 0;
-      line-height: 1.5;
-    }
-    img.preview {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 10px;
-      margin-top: 12px;
-      display: none;
-    }
-  </style>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Guia de Lição de Casa</h1>
-      <p class="lead">Tire uma foto da questão de Matemática ou Ciências para receber dicas e passos que ajudam você a resolver.</p>
-      <form id="form-questao" enctype="multipart/form-data">
-        <label class="upload-box" for="foto">
-          Tirar foto ou escolher imagem da questão
-        </label>
-        <input id="foto" name="foto" type="file" accept="image/*" capture="environment" required />
-        <img id="preview" class="preview" alt="Pré-visualização da questão" />
-        <button id="btn-enviar" type="submit">Gerar ajuda passo a passo</button>
-      </form>
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <div>
+        <span class="badge">Matemática e Ciências</span>
+        <h1>Passo a Passo</h1>
+      </div>
+      <span id="status-conexao" class="status-pill" aria-live="polite">Online</span>
     </div>
+  </header>
 
-    <div id="resultado" class="card" style="display: none;"></div>
-  </div>
+  <main class="container">
+    <section class="card" aria-labelledby="titulo-captura">
+      <h2 id="titulo-captura">1. Fotografe ou envie a questão</h2>
+      <p class="texto-apoio">
+        Enquadre apenas uma questão por vez, com boa iluminação e sem reflexo. Você receberá dicas por etapas para aprender a resolver.
+      </p>
 
-  <script>
-    const inputFoto = document.getElementById("foto");
-    const preview = document.getElementById("preview");
-    const form = document.getElementById("form-questao");
-    const btn = document.getElementById("btn-enviar");
-    const resultado = document.getElementById("resultado");
+      <form id="form-questao" novalidate>
+        <div class="campo-grupo">
+          <label for="disciplina">Disciplina inicial</label>
+          <select id="disciplina" name="disciplina">
+            <option value="matematica">Matemática</option>
+            <option value="ciencias">Ciências</option>
+          </select>
+        </div>
 
-    inputFoto.addEventListener("change", () => {
-      const file = inputFoto.files[0];
-      if (!file) return;
-      preview.src = URL.createObjectURL(file);
-      preview.style.display = "block";
-    });
+        <label class="caixa-upload" for="input-foto">
+          <span class="upload-titulo">Tirar foto ou escolher imagem</span>
+          <span class="upload-subtitulo">Formatos aceitos: JPG, PNG ou WEBP (até 5 MB)</span>
+        </label>
+        <input
+          id="input-foto"
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+        />
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!inputFoto.files[0]) return;
+        <div id="area-preview" class="area-preview oculto">
+          <img id="img-preview" alt="Pré-visualização da questão enviada" />
+          <button type="button" id="btn-limpar-foto" class="btn-secundario">Trocar imagem</button>
+        </div>
 
-      btn.disabled = true;
-      btn.textContent = "Analisando a questão...";
-      resultado.style.display = "block";
-      resultado.innerHTML = "<p>Lendo o enunciado e montando os passos...</p>";
+        <div class="campo-grupo">
+          <label for="texto-corrigido">
+            Enunciado transcrito ou corrigido (opcional, mas recomendado)
+          </label>
+          <textarea
+            id="texto-corrigido"
+            name="texto_corrigido"
+            rows="3"
+            placeholder="Se a foto tiver algum borrão, escreva ou ajuste aqui o texto ou a equação da questão..."
+          ></textarea>
+        </div>
 
-      const data = new FormData(form);
+        <button id="btn-enviar" type="submit" class="btn-primario">
+          Começar ajuda passo a passo
+        </button>
+      </form>
 
-      try {
-        const res = await fetch("analisar_questao.php", {
-          method: "POST",
-          body: data
-        });
-        const json = await res.json();
+      <div id="mensagem-alerta" class="alerta oculto" role="alert"></div>
+    </section>
 
-        if (!res.ok || json.erro) {
-          resultado.innerHTML = `<p>Não foi possível analisar agora: ${json.erro || "tente novamente com uma foto mais nítida."}</p>`;
-        } else {
-          const passosHtml = (json.passos || [])
-            .map((p, idx) => `<div class="step"><strong>Passo ${idx + 1}:</strong> ${p}</div>`)
-            .join("");
+    <section id="secao-estudo" class="card oculto" aria-labelledby="titulo-estudo" aria-live="polite">
+      <div class="cabecalho-estudo">
+        <h2 id="titulo-estudo">2. Roteiro de estudo</h2>
+        <span id="contador-passos" class="contador">Passo 0 de 0</span>
+      </div>
 
-          resultado.innerHTML = `
-            <h2>O que a questão pede</h2>
-            <p>${json.resumo_enunciado || ""}</p>
-            ${passosHtml}
-            <p><strong>Para você testar:</strong> ${json.pergunta_conferencia || ""}</p>
-          `;
-        }
-      } catch (err) {
-        resultado.innerHTML = "<p>Erro de conexão ao enviar a imagem.</p>";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Gerar ajuda passo a passo";
-      }
-    });
-  </script>
+      <div id="bloco-conceito" class="caixa-destaque oculto">
+        <strong>Conceito principal:</strong>
+        <p id="texto-conceito"></p>
+      </div>
+
+      <div class="bloco-enunciado">
+        <strong>O que a questão pede:</strong>
+        <p id="texto-resumo"></p>
+      </div>
+
+      <ol id="lista-passos" class="lista-passos"></ol>
+
+      <div id="controles-passos" class="acoes-passos oculto">
+        <button type="button" id="btn-proximo-passo" class="btn-primario">
+          Mostrar próximo passo
+        </button>
+        <button type="button" id="btn-dica" class="btn-secundario">
+          Preciso de uma dica neste passo
+        </button>
+      </div>
+
+      <div id="caixa-dica" class="caixa-dica oculto">
+        <strong>Dica:</strong>
+        <p id="texto-dica"></p>
+      </div>
+
+      <div id="bloco-conferencia" class="caixa-conferencia oculto">
+        <strong>Hora de testar o que você entendeu:</strong>
+        <p id="texto-conferencia"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
 </body>
 </html>
+
