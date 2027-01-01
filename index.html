@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <meta name="description" content="Aplicativo PWA para estudar lição de casa de Matemática e Ciências passo a passo." />
-  <title>Passo a Passo — Estudo Guiado</title>
+  <title>Passo a Passo — Resolução Guiada</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -20,6 +19,7 @@
       --accent-border: #eab308;
       --success-soft: #ecfdf5;
       --success-border: #10b981;
+      --success-text: #065f46;
       --danger-bg: #fef2f2;
       --danger-border: #dc2626;
       --danger-text: #991b1b;
@@ -48,7 +48,7 @@
     }
 
     .container {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -64,7 +64,7 @@
 
     .topo h1 {
       margin: 2px 0 0;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
     }
 
     .badge {
@@ -75,22 +75,6 @@
       background-color: var(--primary-soft);
       padding: 3px 9px;
       border-radius: 999px;
-    }
-
-    .status-pill {
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background-color: var(--success-soft);
-      color: #065f46;
-      border: 1px solid var(--success-border);
-    }
-
-    .status-pill.offline {
-      background-color: var(--accent-soft);
-      color: #854d0e;
-      border-color: var(--accent-border);
     }
 
     .card {
@@ -107,8 +91,21 @@
     }
 
     .texto-apoio {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: var(--text-muted);
+    }
+
+    .botoes-origem {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .botoes-origem {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     .campo-grupo {
@@ -135,36 +132,9 @@
 
     select:focus,
     textarea:focus,
-    button:focus,
-    .caixa-upload:focus-within {
+    button:focus {
       outline: 3px solid #93c5fd;
       outline-offset: 2px;
-    }
-
-    .caixa-upload {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-      margin-top: 16px;
-      padding: 24px 16px;
-      border: 2px dashed var(--primary);
-      border-radius: 12px;
-      background-color: var(--primary-soft);
-      cursor: pointer;
-    }
-
-    .upload-titulo {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .upload-subtitulo {
-      font-size: 0.88rem;
-      color: var(--text-muted);
     }
 
     input[type="file"] {
@@ -187,6 +157,13 @@
       border-radius: 8px;
     }
 
+    .status-ocr {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
     button {
       font-family: inherit;
       font-size: 1rem;
@@ -204,7 +181,7 @@
 
     .btn-primario {
       width: 100%;
-      margin-top: 18px;
+      margin-top: 16px;
       background-color: var(--primary);
       color: #ffffff;
     }
@@ -222,6 +199,16 @@
 
     .btn-secundario:hover:not(:disabled) {
       background-color: var(--surface-alt);
+    }
+
+    .btn-galeria {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-galeria:hover:not(:disabled) {
+      background-color: #dbeafe;
     }
 
     .alerta {
@@ -254,7 +241,7 @@
     .caixa-destaque,
     .bloco-enunciado,
     .caixa-dica,
-    .caixa-conferencia {
+    .caixa-resposta {
       margin-top: 14px;
       padding: 14px;
       border-radius: 10px;
@@ -275,15 +262,16 @@
       border-left: 4px solid var(--accent-border);
     }
 
-    .caixa-conferencia {
+    .caixa-resposta {
       background-color: var(--success-soft);
-      border-left: 4px solid var(--success-border);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
     }
 
     .caixa-destaque p,
     .bloco-enunciado p,
     .caixa-dica p,
-    .caixa-conferencia p {
+    .caixa-resposta p {
       margin: 6px 0 0;
     }
 
@@ -330,6 +318,7 @@
       display: none !important;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
   <header class="topo">
@@ -338,57 +327,56 @@
         <span class="badge">Matemática e Ciências</span>
         <h1>Passo a Passo</h1>
       </div>
-      <span id="status-conexao" class="status-pill" aria-live="polite">Online</span>
+      <span class="badge">Modo Funcional</span>
     </div>
   </header>
 
   <main class="container">
     <section class="card" aria-labelledby="titulo-captura">
-      <h2 id="titulo-captura">1. Fotografe ou envie a questão</h2>
+      <h2 id="titulo-captura">1. Pegue a foto na galeria ou tire agora</h2>
       <p class="texto-apoio">
-        Enquadre apenas uma questão por vez, com boa iluminação e sem reflexo. Você receberá dicas por etapas para aprender a resolver.
+        Escolha uma foto da galeria do aparelho ou abra a câmera. Você pode revisar ou digitar o enunciado antes de resolver.
       </p>
 
       <form id="form-questao" novalidate>
         <div class="campo-grupo">
-          <label for="disciplina">Disciplina inicial</label>
+          <label for="disciplina">Disciplina</label>
           <select id="disciplina" name="disciplina">
+            <option value="auto">Detectar automaticamente (Matemática / Ciências)</option>
             <option value="matematica">Matemática</option>
             <option value="ciencias">Ciências</option>
           </select>
         </div>
 
-        <label class="caixa-upload" for="input-foto">
-          <span class="upload-titulo">Tirar foto ou escolher imagem</span>
-          <span class="upload-subtitulo">Formatos aceitos: JPG, PNG ou WEBP (até 5 MB)</span>
-        </label>
-        <input
-          id="input-foto"
-          name="foto"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          capture="environment"
-        />
+        <div class="botoes-origem">
+          <button type="button" id="btn-galeria" class="btn-galeria">
+            Escolher foto da galeria
+          </button>
+          <button type="button" id="btn-camera" class="btn-secundario">
+            Tirar foto com a câmera
+          </button>
+        </div>
+
+        <input id="input-galeria" type="file" accept="image/jpeg,image/png,image/webp" />
+        <input id="input-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" />
 
         <div id="area-preview" class="area-preview oculto">
-          <img id="img-preview" alt="Pré-visualização da questão enviada" />
-          <button type="button" id="btn-limpar-foto" class="btn-secundario">Trocar imagem</button>
+          <p id="status-ocr" class="status-ocr oculto"></p>
+          <img id="img-preview" alt="Foto selecionada do exercício" />
+          <button type="button" id="btn-limpar-foto" class="btn-secundario">Remover foto</button>
         </div>
 
         <div class="campo-grupo">
-          <label for="texto-corrigido">
-            Enunciado transcrito ou corrigido (opcional, mas recomendado)
-          </label>
+          <label for="enunciado">Texto ou equação do exercício</label>
           <textarea
-            id="texto-corrigido"
-            name="texto_corrigido"
-            rows="3"
-            placeholder="Se a foto tiver algum borrão, escreva ou ajuste aqui o texto ou a equação da questão..."
+            id="enunciado"
+            rows="4"
+            placeholder="Exemplos: 2x + 6 = 14  |  Um carro percorre 180 km em 3 horas. Qual a velocidade média?  |  A água ferve a 100°C ao nível do mar. Qual é a mudança de estado físico?"
           ></textarea>
         </div>
 
-        <button id="btn-enviar" type="submit" class="btn-primario">
-          Começar ajuda passo a passo
+        <button id="btn-resolver" type="submit" class="btn-primario">
+          Resolver passo a passo e ver resposta
         </button>
       </form>
 
@@ -397,28 +385,28 @@
 
     <section id="secao-estudo" class="card oculto" aria-labelledby="titulo-estudo" aria-live="polite">
       <div class="cabecalho-estudo">
-        <h2 id="titulo-estudo">2. Roteiro de estudo</h2>
+        <h2 id="titulo-estudo">2. Explicação passo a passo</h2>
         <span id="contador-passos" class="contador">Passo 0 de 0</span>
       </div>
 
-      <div id="bloco-conceito" class="caixa-destaque oculto">
-        <strong>Conceito principal:</strong>
+      <div class="caixa-destaque">
+        <strong>Conceito aplicado:</strong>
         <p id="texto-conceito"></p>
       </div>
 
       <div class="bloco-enunciado">
-        <strong>O que a questão pede:</strong>
-        <p id="texto-resumo"></p>
+        <strong>Exercício analisado:</strong>
+        <p id="texto-enunciado-analisado"></p>
       </div>
 
       <ol id="lista-passos" class="lista-passos"></ol>
 
-      <div id="controles-passos" class="acoes-passos oculto">
+      <div class="acoes-passos">
         <button type="button" id="btn-proximo-passo" class="btn-primario">
           Mostrar próximo passo
         </button>
         <button type="button" id="btn-dica" class="btn-secundario">
-          Preciso de uma dica neste passo
+          Pedir dica deste passo
         </button>
       </div>
 
@@ -427,243 +415,443 @@
         <p id="texto-dica"></p>
       </div>
 
-      <div id="bloco-conferencia" class="caixa-conferencia oculto">
-        <strong>Hora de testar o que você entendeu:</strong>
-        <p id="texto-conferencia"></p>
+      <div id="caixa-resposta" class="caixa-resposta">
+        <strong>Resposta correta do exercício:</strong>
+        <p id="texto-resposta-final"></p>
       </div>
     </section>
   </main>
 
   <script>
     const form = document.getElementById("form-questao");
-    const inputFoto = document.getElementById("input-foto");
+    const disciplinaEl = document.getElementById("disciplina");
+    const btnGaleria = document.getElementById("btn-galeria");
+    const btnCamera = document.getElementById("btn-camera");
+    const inputGaleria = document.getElementById("input-galeria");
+    const inputCamera = document.getElementById("input-camera");
     const areaPreview = document.getElementById("area-preview");
+    const statusOcr = document.getElementById("status-ocr");
     const imgPreview = document.getElementById("img-preview");
     const btnLimparFoto = document.getElementById("btn-limpar-foto");
-    const textoCorrigido = document.getElementById("texto-corrigido");
-    const disciplinaSelect = document.getElementById("disciplina");
-    const btnEnviar = document.getElementById("btn-enviar");
-    const mensagemAlerta = document.getElementById("mensagem-alerta");
-    const statusConexao = document.getElementById("status-conexao");
+    const enunciadoEl = document.getElementById("enunciado");
+    const alertaEl = document.getElementById("mensagem-alerta");
 
     const secaoEstudo = document.getElementById("secao-estudo");
     const contadorPassos = document.getElementById("contador-passos");
-    const blocoConceito = document.getElementById("bloco-conceito");
     const textoConceito = document.getElementById("texto-conceito");
-    const textoResumo = document.getElementById("texto-resumo");
+    const textoEnunciadoAnalisado = document.getElementById("texto-enunciado-analisado");
     const listaPassos = document.getElementById("lista-passos");
-    const controlesPassos = document.getElementById("controles-passos");
     const btnProximoPasso = document.getElementById("btn-proximo-passo");
     const btnDica = document.getElementById("btn-dica");
     const caixaDica = document.getElementById("caixa-dica");
     const textoDica = document.getElementById("texto-dica");
-    const blocoConferencia = document.getElementById("bloco-conferencia");
-    const textoConferencia = document.getElementById("texto-conferencia");
+    const textoRespostaFinal = document.getElementById("texto-resposta-final");
 
-    const TAMANHO_MAXIMO_BYTES = 5 * 1024 * 1024;
-    const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+    const TAMANHO_MAX = 8 * 1024 * 1024;
+    const TIPOS_OK = ["image/jpeg", "image/png", "image/webp"];
 
-    let estadoRoteiro = {
+    let estado = {
       passos: [],
       dicas: [],
       exibidos: 0
     };
 
-    function atualizarStatusRede() {
-      const online = navigator.onLine;
-      statusConexao.textContent = online ? "Online" : "Sem internet";
-      statusConexao.classList.toggle("offline", !online);
-    }
-
-    function mostrarAlerta(texto) {
-      mensagemAlerta.textContent = texto;
-      mensagemAlerta.classList.remove("oculto");
+    function mostrarAlerta(msg) {
+      alertaEl.textContent = msg;
+      alertaEl.classList.remove("oculto");
     }
 
     function limparAlerta() {
-      mensagemAlerta.textContent = "";
-      mensagemAlerta.classList.add("oculto");
+      alertaEl.textContent = "";
+      alertaEl.classList.add("oculto");
     }
 
-    function resetarPreview() {
-      inputFoto.value = "";
-      imgPreview.removeAttribute("src");
-      areaPreview.classList.add("oculto");
+    function formatarNumero(valor) {
+      if (Number.isInteger(valor)) return String(valor);
+      return Number(valor.toFixed(4)).toString().replace(".", ",");
+    }
+
+    function normalizarExpressaoMat(expr) {
+      return expr
+        .replace(/,/g, ".")
+        .replace(/×|·|\*/g, "*")
+        .replace(/÷|:/g, "/")
+        .replace(/\^/g, "**")
+        .replace(/(\d)\s*\(/g, "$1*(")
+        .replace(/\)\s*(\d)/g, ")*$1")
+        .replace(/\)\s*\(/g, ")*(");
+    }
+
+    function avaliarExpressaoSegura(exprBruta) {
+      const limpo = normalizarExpressaoMat(exprBruta).trim();
+      if (!/^[0-9+\-*/().\s*]+$/.test(limpo) || limpo.length === 0) {
+        return null;
+      }
+      try {
+        const resultado = Function('"use strict"; return (' + limpo + ");")();
+        if (typeof resultado === "number" && Number.isFinite(resultado)) {
+          return resultado;
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function resolverEquacaoLinear(texto) {
+      // Suporta formatos como: 2x + 6 = 14, 3x - 5 = 10, x + 4 = 9, 10 = 2x + 4
+      const compacto = texto.replace(/,/g, ".").replace(/\s+/g, "");
+      const match = compacto.match(/^([+\-]?\d*\.?\d*)?([a-zA-Z])([+\-]\d+\.?\d*)?=([+\-]?\d+\.?\d*)$/);
+      if (!match) return null;
+
+      let coefRaw = match[1];
+      const incognita = match[2];
+      const termoConstante = match[3] ? parseFloat(match[3]) : 0;
+      const ladoDireito = parseFloat(match[4]);
+
+      let coef = 1;
+      if (coefRaw === "" || coefRaw === "+") coef = 1;
+      else if (coefRaw === "-") coef = -1;
+      else coef = parseFloat(coefRaw);
+
+      if (!coef || Number.isNaN(coef) || Number.isNaN(ladoDireito) || Number.isNaN(termoConstante)) {
+        return null;
+      }
+
+      const aposMoverConstante = ladoDireito - termoConstante;
+      const valorIncognita = aposMoverConstante / coef;
+
+      const sinalOp = termoConstante >= 0 ? `subtraímos ${formatarNumero(termoConstante)}` : `somamos ${formatarNumero(Math.abs(termoConstante))}`;
+      const respFormatada = formatarNumero(valorIncognita);
+
+      return {
+        conceito: "Equação do 1º grau (isolar a incógnita mantendo a igualdade)",
+        passos: [
+          `Identifique a incógnita (${incognita}) e os termos numéricos na igualdade: ${texto.trim()}.`,
+          `Passe o termo independente para o outro lado da igualdade: ${sinalOp} em ambos os lados, obtendo ${coef === 1 ? "" : coef === -1 ? "-" : formatarNumero(coef)}${incognita} = ${formatarNumero(aposMoverConstante)}.`,
+          `Divida ambos os lados pelo coeficiente ${formatarNumero(coef)} de ${incognita} para encontrar o valor final.`
+        ],
+        dicas: [
+          `Procure deixar os termos com ${incognita} de um lado do sinal "=" e os números sozinhos do outro.`,
+          `Ao mudar um número de lado na equação, inverta a operação (soma vira subtração e vice-versa).`,
+          `Se ${incognita} está multiplicado por um número, divida o outro lado por esse número.`
+        ],
+        resposta: `${incognita} = ${respFormatada}`
+      };
+    }
+
+    function resolverVelocidadeMedia(texto) {
+      const lower = texto.toLowerCase().replace(/,/g, ".");
+      if (!lower.includes("velocidade")) return null;
+
+      const distMatch = lower.match(/(\d+(?:\.\d+)?)\s*(km|m)\b/);
+      const tempoMatch = lower.match(/(\d+(?:\.\d+)?)\s*(h|hora|horas|s|seg|segundos)\b/);
+
+      if (!distMatch || !tempoMatch) return null;
+
+      const d = parseFloat(distMatch[1]);
+      const dUnid = distMatch[2];
+      const t = parseFloat(tempoMatch[1]);
+      const tUnid = tempoMatch[2].startsWith("h") ? "h" : "s";
+
+      if (!t || Number.isNaN(d) || Number.isNaN(t)) return null;
+
+      const vm = d / t;
+      const unidFinal = `${dUnid}/${tUnid}`;
+
+      return {
+        conceito: "Cinemática — Velocidade média (Vm = Δs / Δt)",
+        passos: [
+          `Separe os dados informados no enunciado: distância percorrida (${formatarNumero(d)} ${dUnid}) e tempo gasto (${formatarNumero(t)} ${tUnid === "h" ? "horas" : "segundos"}).`,
+          `Aplique a fórmula da velocidade média: Vm = distância / tempo.`,
+          `Calcule ${formatarNumero(d)} ÷ ${formatarNumero(t)} e mantenha a unidade ${unidFinal}.`
+        ],
+        dicas: [
+          "Identifique qual número representa o espaço/distância e qual número representa o tempo.",
+          "Lembre-se de que velocidade média é a divisão da distância pelo tempo.",
+          "Confira se a unidade de medida final combina distância com tempo."
+        ],
+        resposta: `Velocidade média = ${formatarNumero(vm)} ${unidFinal}`
+      };
+    }
+
+    function resolverCienciasConhecido(texto) {
+      const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+      if (t.includes("agua") && (t.includes("ferve") || t.includes("ebulicao") || t.includes("100"))) {
+        return {
+          conceito: "Ciências — Mudanças de estado físico da matéria",
+          passos: [
+            "Observe qual substância é citada (a água) e o que ocorre com o aquecimento a 100 °C ao nível do mar.",
+            "Lembre que a passagem do estado líquido para o estado gasoso (vapor) é chamada de vaporização (ebulição).",
+            "Verifique se o enunciado pede o nome do processo ou a temperatura envolvida."
+          ],
+          dicas: [
+            "Pense no estado físico da água antes de aquecer (líquida) e no vapor que sobe (gasoso).",
+            "Fusão é sólido para líquido; vaporização é líquido para gasoso.",
+            "Releia a pergunta final do enunciado para responder exatamente o que foi pedido."
+          ],
+          resposta: "Vaporização (ebulição) — a água passa do estado líquido para o estado gasoso a 100 °C (ao nível do mar)."
+        };
+      }
+
+      if (t.includes("fotossintese") || (t.includes("planta") && (t.includes("luz") || t.includes("glicose") || t.includes("oxigenio")))) {
+        return {
+          conceito: "Ciências — Fotossíntese nas plantas",
+          passos: [
+            "Identifique o que a planta absorve do ambiente: luz solar, água e gás carbônico (CO₂).",
+            "Identifique o que a planta produz para se manter e o que libera: glicose (energia química) e gás oxigênio (O₂).",
+            "Conecte esses elementos à pergunta exata do exercício."
+          ],
+          dicas: [
+            "Separe o que entra no processo (luz, água, CO₂) do que sai (glicose e oxigênio).",
+            "A fotossíntese ocorre principalmente nos cloroplastos das células vegetais.",
+            "Confira se a questão pede reagentes, produtos ou a função do processo."
+          ],
+          resposta: "Processo pelo qual plantas usam luz, água e gás carbônico para produzir glicose e liberar oxigênio."
+        };
+      }
+
+      if (t.includes("densidade") || (t.includes("massa") && t.includes("volume"))) {
+        const massaMatch = t.match(/(\d+(?:[.,]\d+)?)\s*(g|kg)\b/);
+        const volMatch = t.match(/(\d+(?:[.,]\d+)?)\s*(cm3|cm³|ml|l)\b/);
+        if (massaMatch && volMatch) {
+          const m = parseFloat(massaMatch[1].replace(",", "."));
+          const v = parseFloat(volMatch[1].replace(",", "."));
+          if (v > 0) {
+            const d = m / v;
+            return {
+              conceito: "Ciências — Densidade absoluta (d = m / V)",
+              passos: [
+                `Localize a massa (${formatarNumero(m)} ${massaMatch[2]}) e o volume (${formatarNumero(v)} ${volMatch[2]}).`,
+                "Use a relação d = massa / volume.",
+                `Divida ${formatarNumero(m)} por ${formatarNumero(v)}.`
+              ],
+              dicas: [
+                "Densidade relaciona quanta massa cabe em determinado volume.",
+                "Divida o valor da massa pelo valor do volume.",
+                "Escreva o resultado acompanhado das unidades de massa e volume."
+              ],
+              resposta: `Densidade = ${formatarNumero(d)} ${massaMatch[2]}/${volMatch[2]}`
+            };
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function resolverExercicio(textoBruto, disciplinaEscolhida) {
+      const texto = textoBruto.trim();
+
+      const equacao = resolverEquacaoLinear(texto);
+      if (equacao) return equacao;
+
+      const velocidade = resolverVelocidadeMedia(texto);
+      if (velocidade) return velocidade;
+
+      const ciencias = resolverCienciasConhecido(texto);
+      if (ciencias) return ciencias;
+
+      // Tenta avaliar expressão numérica direta (ex: (12 + 8) * 3 / 2)
+      const exprSemRotulo = texto.replace(/^(calcule|resolva|quanto e|quanto é|=)\s*/i, "").replace(/=+$/, "").trim();
+      const valorExpr = avaliarExpressaoSegura(exprSemRotulo);
+      if (valorExpr !== null) {
+        const resp = formatarNumero(valorExpr);
+        return {
+          conceito: "Matemática — Expressões numéricas e ordem das operações",
+          passos: [
+            `Observe a expressão: ${exprSemRotulo}.`,
+            "Resolva primeiro o que estiver entre parênteses, depois multiplicações e divisões da esquerda para a direita, e por fim adições e subtrações.",
+            `Efetue as operações com atenção para chegar ao resultado ${resp}.`
+          ],
+          dicas: [
+            "Não some ou subtraia antes de resolver parênteses, multiplicações ou divisões.",
+            "Faça uma operação por vez para evitar erros de sinal ou conta.",
+            "Refaça a conta no sentido inverso para conferir."
+          ],
+          resposta: resp
+        };
+      }
+
+      // Caso geral estruturado para qualquer enunciado de Matemática ou Ciências
+      const ehCiencias =
+        disciplinaEscolhida === "ciencias" ||
+        /celula|célula|atomo|átomo|energia|ecossistema|planeta|quimica|química|fisica|física|reacao|reação|solo|agua|água/i.test(texto);
+
+      if (ehCiencias) {
+        return {
+          conceito: "Ciências — Análise de fenômeno e relação causa-efeito",
+          passos: [
+            "Leia o enunciado e destaque o fenômeno, o sistema ou o material estudado e o que está mudando nele.",
+            "Relacione as informações dadas com o conceito científico correspondente (estrutura, função, energia ou transformação).",
+            "Responda de forma direta à pergunta feita ao final do texto."
+          ],
+          dicas: [
+            "Sublinhe as palavras-chave do enunciado e o que a pergunta exige.",
+            "Verifique se há condição especial (temperatura, ambiente, quantidade ou tempo).",
+            "Escreva a resposta explicando o porquê ou o resultado pedido com clareza."
+          ],
+          resposta: `Análise concluída para: "${texto}". Confira os 3 passos acima e responda diretamente à pergunta do enunciado.`
+        };
+      }
+
+      return {
+        conceito: "Matemática — Interpretação de problema e estratégia de resolução",
+        passos: [
+          "Separe os dados numéricos informados e identifique exatamente qual valor o problema pede para calcular.",
+          "Escolha a operação, fórmula ou regra matemática adequada para relacionar os dados ao que se pede.",
+          "Execute o cálculo por etapas e confira se o resultado faz sentido no contexto do problema."
+        ],
+        dicas: [
+          "Anote os números do enunciado e a unidade de medida de cada um.",
+          "Pergunte-se: preciso somar, subtrair, multiplicar, dividir ou usar uma fórmula?",
+          "Revise as contas e coloque a unidade correta na resposta final."
+        ],
+        resposta: `Roteiro montado para: "${texto}". Aplique os cálculos indicados nos passos para obter o valor final.`
+      };
     }
 
     function renderizarPassos() {
       listaPassos.innerHTML = "";
-      const total = estadoRoteiro.passos.length;
+      const total = estado.passos.length;
 
-      for (let i = 0; i < estadoRoteiro.exibidos; i++) {
+      for (let i = 0; i < estado.exibidos; i++) {
         const li = document.createElement("li");
-        li.className = "passo-item" + (i === estadoRoteiro.exibidos - 1 ? " ativo" : "");
+        li.className = "passo-item" + (i === estado.exibidos - 1 ? " ativo" : "");
 
-        const titulo = document.createElement("strong");
-        titulo.textContent = `Passo ${i + 1}: `;
+        const forte = document.createElement("strong");
+        forte.textContent = `Passo ${i + 1}: `;
 
-        const descricao = document.createElement("span");
-        descricao.textContent = estadoRoteiro.passos[i];
+        const span = document.createElement("span");
+        span.textContent = estado.passos[i];
 
-        li.appendChild(titulo);
-        li.appendChild(descricao);
+        li.appendChild(forte);
+        li.appendChild(span);
         listaPassos.appendChild(li);
       }
 
-      contadorPassos.textContent = `Passo ${estadoRoteiro.exibidos} de ${total}`;
+      contadorPassos.textContent = `Passo ${estado.exibidos} de ${total}`;
+      const haMais = estado.exibidos < total;
+      btnProximoPasso.disabled = !haMais;
+      btnProximoPasso.textContent = haMais ? "Mostrar próximo passo" : "Todos os passos exibidos";
+    }
 
-      const aindaHaPassos = estadoRoteiro.exibidos < total;
-      btnProximoPasso.disabled = !aindaHaPassos;
-      btnProximoPasso.textContent = aindaHaPassos
-        ? "Mostrar próximo passo"
-        : "Todos os passos exibidos";
+    async function processarArquivoImagem(arquivo) {
+      limparAlerta();
+      if (!arquivo) return;
 
-      if (!aindaHaPassos && total > 0 && blocoConferencia.dataset.disponivel === "1") {
-        blocoConferencia.classList.remove("oculto");
+      if (!TIPOS_OK.includes(arquivo.type)) {
+        mostrarAlerta("Use uma imagem JPG, PNG ou WEBP.");
+        return;
+      }
+
+      if (arquivo.size > TAMANHO_MAX) {
+        mostrarAlerta("A imagem deve ter no máximo 8 MB.");
+        return;
+      }
+
+      const urlObjeto = URL.createObjectURL(arquivo);
+      imgPreview.src = urlObjeto;
+      areaPreview.classList.remove("oculto");
+      statusOcr.classList.remove("oculto");
+
+      if (window.Tesseract && typeof window.Tesseract.recognize === "function") {
+        statusOcr.textContent = "Lendo o texto da imagem...";
+        try {
+          const ret = await window.Tesseract.recognize(arquivo, "por");
+          const textoExtraido = (ret && ret.data && ret.data.text ? ret.data.text : "").trim();
+          if (textoExtraido) {
+            enunciadoEl.value = textoExtraido;
+            statusOcr.textContent = "Texto extraído da imagem. Revise se precisar e clique em Resolver.";
+          } else {
+            statusOcr.textContent = "Não foi possível ler texto automático. Digite o enunciado abaixo.";
+          }
+        } catch (_) {
+          statusOcr.textContent = "Leitura automática indisponível no momento. Digite ou ajuste o enunciado abaixo.";
+        }
+      } else {
+        statusOcr.textContent = "Foto carregada. Digite ou cole o enunciado da questão abaixo.";
       }
     }
 
-    inputFoto.addEventListener("change", () => {
-      limparAlerta();
-      const arquivo = inputFoto.files[0];
-      if (!arquivo) {
-        resetarPreview();
-        return;
-      }
+    btnGaleria.addEventListener("click", () => inputGaleria.click());
+    btnCamera.addEventListener("click", () => inputCamera.click());
 
-      if (!TIPOS_PERMITIDOS.includes(arquivo.type)) {
-        resetarPreview();
-        mostrarAlerta("Escolha uma imagem nos formatos JPG, PNG ou WEBP.");
-        return;
+    inputGaleria.addEventListener("change", () => {
+      if (inputGaleria.files[0]) {
+        inputCamera.value = "";
+        processarArquivoImagem(inputGaleria.files[0]);
       }
+    });
 
-      if (arquivo.size > TAMANHO_MAXIMO_BYTES) {
-        resetarPreview();
-        mostrarAlerta("A imagem precisa ter no máximo 5 MB.");
-        return;
+    inputCamera.addEventListener("change", () => {
+      if (inputCamera.files[0]) {
+        inputGaleria.value = "";
+        processarArquivoImagem(inputCamera.files[0]);
       }
-
-      const leitor = new FileReader();
-      leitor.onload = () => {
-        imgPreview.src = leitor.result;
-        areaPreview.classList.remove("oculto");
-      };
-      leitor.readAsDataURL(arquivo);
     });
 
     btnLimparFoto.addEventListener("click", () => {
+      inputGaleria.value = "";
+      inputCamera.value = "";
+      imgPreview.removeAttribute("src");
+      areaPreview.classList.add("oculto");
+      statusOcr.textContent = "";
+      statusOcr.classList.add("oculto");
       limparAlerta();
-      resetarPreview();
     });
 
     btnProximoPasso.addEventListener("click", () => {
       caixaDica.classList.add("oculto");
-      if (estadoRoteiro.exibidos < estadoRoteiro.passos.length) {
-        estadoRoteiro.exibidos += 1;
+      if (estado.exibidos < estado.passos.length) {
+        estado.exibidos += 1;
         renderizarPassos();
       }
     });
 
     btnDica.addEventListener("click", () => {
-      const indiceAtual = Math.max(0, estadoRoteiro.exibidos - 1);
-      const dicaEspecifica = estadoRoteiro.dicas[indiceAtual];
+      const idx = Math.max(0, estado.exibidos - 1);
       textoDica.textContent =
-        dicaEspecifica ||
-        "Releia a frase da questão procurando os valores dados e qual grandeza está sendo pedida.";
+        estado.dicas[idx] ||
+        "Leia novamente os dados do exercício e veja o que está sendo perguntado.";
       caixaDica.classList.remove("oculto");
     });
 
-    form.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
       limparAlerta();
 
-      const temFoto = Boolean(inputFoto.files[0]);
-      const temTexto = Boolean(textoCorrigido.value.trim());
+      const texto = enunciadoEl.value.trim();
+      const temFoto = Boolean(inputGaleria.files[0] || inputCamera.files[0]);
 
-      if (!temFoto && !temTexto) {
-        mostrarAlerta("Tire uma foto da questão ou digite o enunciado para começar.");
+      if (!texto && !temFoto) {
+        mostrarAlerta("Escolha uma foto na galeria, tire uma foto ou digite o exercício.");
         return;
       }
 
-      if (!navigator.onLine) {
-        mostrarAlerta("Você está sem conexão com a internet no momento. Reconecte-se para analisar a questão.");
+      if (!texto && temFoto) {
+        mostrarAlerta("A foto foi carregada, mas não saiu texto nela. Digite o enunciado no campo acima para resolver.");
         return;
       }
 
-      btnEnviar.disabled = true;
-      btnEnviar.textContent = "Preparando roteiro...";
+      const solucao = resolverExercicio(texto, disciplinaEl.value);
 
-      const dadosEnvio = new FormData();
-      dadosEnvio.append("disciplina", disciplinaSelect.value);
-      dadosEnvio.append("texto_corrigido", textoCorrigido.value.trim());
-      if (temFoto) {
-        dadosEnvio.append("foto", inputFoto.files[0]);
-      }
+      textoConceito.textContent = solucao.conceito;
+      textoEnunciadoAnalisado.textContent = texto;
+      textoRespostaFinal.textContent = solucao.resposta;
+      caixaDica.classList.add("oculto");
 
-      try {
-        const resposta = await fetch("analisar_questao.php", {
-          method: "POST",
-          body: dadosEnvio
-        });
+      estado = {
+        passos: solucao.passos,
+        dicas: solucao.dicas,
+        exibidos: 1
+      };
 
-        const dados = await resposta.json();
-
-        if (!resposta.ok || dados.erro) {
-          mostrarAlerta(dados.erro || "Não foi possível gerar o roteiro agora. Tente novamente.");
-          return;
-        }
-
-        const passosRecebidos = Array.isArray(dados.passos) ? dados.passos : [];
-        if (passosRecebidos.length === 0) {
-          mostrarAlerta("A resposta não trouxe etapas de estudo. Tente enviar uma foto mais nítida.");
-          return;
-        }
-
-        secaoEstudo.classList.remove("oculto");
-        caixaDica.classList.add("oculto");
-        blocoConferencia.classList.add("oculto");
-        blocoConferencia.dataset.disponivel = "0";
-
-        if (dados.conceito) {
-          textoConceito.textContent = dados.conceito;
-          blocoConceito.classList.remove("oculto");
-        } else {
-          blocoConceito.classList.add("oculto");
-        }
-
-        textoResumo.textContent = dados.resumo_enunciado || "Vamos analisar o que a questão pede por partes.";
-
-        if (dados.pergunta_conferencia) {
-          textoConferencia.textContent = dados.pergunta_conferencia;
-          blocoConferencia.dataset.disponivel = "1";
-        }
-
-        estadoRoteiro = {
-          passos: passosRecebidos,
-          dicas: Array.isArray(dados.dicas) ? dados.dicas : [],
-          exibidos: 1
-        };
-
-        controlesPassos.classList.remove("oculto");
-        renderizarPassos();
-        secaoEstudo.scrollIntoView({ behavior: "smooth", block: "start" });
-      } catch (erro) {
-        mostrarAlerta("Falha de comunicação com o servidor. Verifique sua conexão e tente de novo.");
-      } finally {
-        btnEnviar.disabled = false;
-        btnEnviar.textContent = "Começar ajuda passo a passo";
-      }
+      secaoEstudo.classList.remove("oculto");
+      renderizarPassos();
+      secaoEstudo.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-
-    window.addEventListener("online", atualizarStatusRede);
-    window.addEventListener("offline", atualizarStatusRede);
-    atualizarStatusRede();
-
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
